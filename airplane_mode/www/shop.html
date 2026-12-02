@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ shop.shop_name }} - Airport Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/airplane_mode/css/picnic.css">
+</head>
+
+<body>
+    <nav>
+        <a href="/shops" class="brand">Airport Shop Portal</a>
+    </nav>
+
+    <main class="container" style="padding-top: 4em;">
+        <p><a href="/shops">← Back to all shops</a></p>
+
+        <article class="card">
+            <header>
+                <h1>{{ shop.shop_name }}</h1>
+                <span class="label {{ 'success' if shop.status == 'Available' else 'warning' }}">
+                    {{ shop.status }}
+                </span>
+            </header>
+
+            <footer>
+                <p><b>Shop Number:</b> {{ shop.shop_number }}</p>
+                <p><b>Airport:</b> {{ shop.airport }}</p>
+                <p><b>Area:</b> {{ shop.area }} sq. ft.</p>
+                <p><b>Floor:</b> {{ shop.floor }}</p>
+
+                {% if shop.status == "Available" %}
+                <a class="button success"
+                   href="/shop-lead/new?airport_shop={{ shop.name | urlencode }}">
+                    Interested in Renting This Shop?
+                </a>
+                {% else %}
+                <p>This shop is currently not available for rent.</p>
+                {% endif %}
+            </footer>
+        </article>
+    </main>
+</body>
+</html>

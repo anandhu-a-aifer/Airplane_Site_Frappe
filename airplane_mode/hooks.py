@@ -94,6 +94,7 @@ use_json_request_body = True
 
 # automatically load and sync documents of this doctype from downstream apps
 # importable_doctypes = [doctype_1]
+website_generators = ["Airplane Flight"]
 
 # Jinja
 # ----------
@@ -190,10 +191,31 @@ use_json_request_body = True
 # 	}
 # }
 
+doc_events = {
+    "Airplane Ticket": {
+        "before_submit": "airplane_mode.airplane_mode.doctype.airplane_ticket.airplane_ticket.validate_before_submit"
+    },
+    
+    "Airplane Flight": {
+        "on_update": "airplane_mode.airport_shop_management.tasks.check_flight_gate_change"
+    }
+}
+
+
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
+scheduler_events = {
+
+     "cron": {
+        # Generate rent payments on the 1st of every month at 12:05 AM
+        "5 0 1 * *": [
+            "airplane_mode.airport_shop_management.tasks.generate_monthly_rent_payments"
+        ]
+    },
+     "daily": [
+        "airplane_mode.airport_shop_management.tasks.send_overdue_rent_reminders"
+    ]
 # 	"all": [
 # 		"airplane_mode.tasks.all"
 # 	],
@@ -209,7 +231,7 @@ use_json_request_body = True
 # 	"monthly": [
 # 		"airplane_mode.tasks.monthly"
 # 	],
-# }
+}
 
 # Testing
 # -------
@@ -307,3 +329,11 @@ require_type_annotated_api_methods = True
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+fixtures = [
+    {
+        "dt": "Shop Type",
+        "filters": [
+            ["name", "in", ["Stall", "Walk-Through", "Normal"]]
+        ]
+    }
+]

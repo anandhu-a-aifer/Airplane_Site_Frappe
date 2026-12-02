@@ -1,0 +1,23 @@
+body { background: linear-gradient(160deg, #eef2ff, #fdf2f8) fixed; color: #1f2937; }
+h1 { color: #4338ca; font-weight: 800; }
+
+.am-hero { background: linear-gradient(120deg, #4f46e5, #db2777); color: #fff;
+    padding: 32px; border-radius: 18px; margin-bottom: 24px; }
+.am-hero h1 { color: #fff; }
+
+.am-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+
+.am-card, .shop-card, article.card { background: #fff; border: 0; border-top: 5px solid #6366f1;
+    border-radius: 14px; padding: 22px; box-shadow: 0 6px 20px rgba(79,70,229,.12);
+    transition: transform .2s; }
+.am-card:hover, .shop-card:hover { transform: translateY(-4px); }
+
+.am-btn, a.button { background: linear-gradient(120deg, #4f46e5, #db2777); color: #fff;
+    border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 600; cursor: pointer; }
+.am-btn.light { background: #fff; color: #4338ca; }
+
+.am-dialog { width: min(460px, 94vw); border: 0; border-radius: 18px; padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.am-dialog::backdrop { background: rgba(30,27,75,.6); }
+
+.am-btn:disabled { background: #16a34a; cursor: default; }

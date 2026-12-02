@@ -1,0 +1,186 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<link rel="stylesheet" href="/assets/airplane_mode/css/portal.css">
+
+<div class="am-hero">
+    <h1>✈ Where to next?</h1>
+    <p id="current-passenger"></p>
+    <button class="am-btn light" id="passenger-btn">Passenger Details</button>
+</div>
+
+<div class="am-grid">
+    {% for f in flights %}
+    <div class="am-card">
+        <h3>{{ f.source_airport_code }} ✈ {{ f.destination_airport_code }}</h3>
+        <p>{{ f.source_airport }} to {{ f.destination_airport }}</p>
+        <p>📅 {{ frappe.format_date(f.date_of_departure) }}<br>
+           🕒 {{ f.time_of_departure }} · {{ f.duration_text }}</p>
+        <h4>{{ frappe.utils.fmt_money(f.flight_price, currency="INR") }}</h4>
+        <button class="am-btn book-btn" data-flight="{{ f.name }}">Book Now</button>
+    </div>
+    {% else %}
+    <p>No flights are available right now.</p>
+    {% endfor %}
+</div>
+
+<dialog id="passenger-modal" class="am-dialog">
+    <form id="passenger-form">
+        <h4>Passenger details</h4>
+        <label>First name</label>
+        <input class="form-control mb-3" name="first_name" required>
+        <label>Last name</label>
+        <input class="form-control mb-3" name="last_name">
+        <label>Date of birth</label>
+        <input class="form-control mb-3" name="date_of_birth" type="date" required>
+        <button class="am-btn" type="submit">Save Passenger</button>
+        <button class="btn btn-link close-btn" type="button">Cancel</button>
+    </form>
+</dialog>
+
+<dialog id="booking-modal" class="am-dialog">
+    <h4>Your booking</h4>
+    <label for="seat">Seat number</label>
+    <input class="form-control mb-1" id="seat" type="number" min="1" step="1">
+    <p class="text-muted" id="seat-hint"></p>
+    <h5>Add-ons</h5>
+    <div id="add-ons" class="mb-3"></div>
+    <h4 id="total"></h4>
+    <button class="am-btn" id="confirm-btn">Confirm Booking</button>
+    <button class="btn btn-link close-btn" type="button">Cancel</button>
+</dialog>
+
+<dialog id="success-modal" class="am-dialog text-center">
+    <div style="font-size: 56px;">🎉</div>
+    <h3>Booking confirmed!</h3>
+    <p id="success-text"></p>
+    <button class="am-btn close-btn" type="button">Done</button>
+</dialog>
+{% endblock %}
+
+{% block script %}
+<script>
+frappe.ready(() => {
+    const byId = (id) => document.getElementById(id);
+    const money = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(n);
+    const form = byId("passenger-form");
+    let passenger = JSON.parse(localStorage.getItem("passenger") || "null");
+    let flight, options;
+
+   function showPassenger() {
+    $("#current-passenger").text(passenger ? "Booking as: " + passenger.name : "Add a passenger to begin.");
+    refreshBooked();
+}
+
+function refreshBooked() {
+    $(".book-btn").prop("disabled", false).text("Book Now");
+    if (!passenger) return;
+
+    frappe.call({
+        method: "airplane_mode.api.get_my_bookings",
+        args: { token: passenger.token },
+        callback: (r) => {
+            $(".book-btn").each(function () {
+                const seat = r.message?.[$(this).attr("data-flight")];
+                if (seat) {
+                    $(this).prop("disabled", true).text("✓ Booked · Seat " + seat);
+                }
+            });
+        },
+    });
+}
+    function openPassenger() {
+        form.reset();
+        byId("passenger-modal").showModal();
+    }
+
+    function updateTotal() {
+        let total = options.price;
+        $("#add-ons input:checked").each(function () { total += options.add_ons[this.value]; });
+        $("#total").text("Total: " + money(total));
+    }
+
+    function renderOptions() {
+        $("#seat").val("").attr("max", options.capacity);
+        $("#seat-hint").text("Choose a seat from 1 to " + options.capacity);
+
+        $("#add-ons").empty();
+        Object.entries(options.add_ons).forEach(([name, amount]) => {
+            const box = $("<input type='checkbox' class='mr-2'>").val(name).on("change", updateTotal);
+            $("<label class='d-block'></label>")
+                .append(box, document.createTextNode(`${name} (+${money(amount)})`))
+                .appendTo("#add-ons");
+        });
+        updateTotal();
+    }
+
+    $("#passenger-btn").on("click", openPassenger);
+    $(".close-btn").on("click", function () { this.closest("dialog").close(); });
+
+    $(form).on("submit", function (e) {
+        e.preventDefault();
+        const details = Object.fromEntries(new FormData(form));
+        byId("passenger-modal").close();
+
+        frappe.call({
+            method: "airplane_mode.api.save_passenger",
+            args: details,
+            freeze: true,
+            callback: (r) => {
+                passenger = r.message;
+                localStorage.setItem("passenger", JSON.stringify(passenger));
+                showPassenger();
+            },
+        });
+    });
+
+    $(".book-btn").on("click", function () {
+        if (!passenger) return openPassenger();
+        flight = $(this).attr("data-flight");
+
+        frappe.call({
+            method: "airplane_mode.api.get_booking_options",
+            args: { flight },
+            callback: (r) => {
+                options = r.message;
+                renderOptions();
+                byId("booking-modal").showModal();
+            },
+        });
+    });
+
+    $("#confirm-btn").on("click", function () {
+        const seat = $("#seat").val().trim();
+        const number = Number(seat);
+        const add_ons = $("#add-ons input:checked").map((i, el) => el.value).get();
+        byId("booking-modal").close();
+
+        if (!Number.isInteger(number) || number < 1 || number > options.capacity) {
+            frappe.msgprint("No valid seat. Choose from 1 to " + options.capacity + ".");
+            return;
+        }
+
+        frappe.call({
+            method: "airplane_mode.api.book_flight",
+            args: { flight, seat, add_ons, token: passenger.token },
+            freeze: true,
+            callback: (r) => {
+                if (r.message.expired) {
+                    passenger = null;
+                    localStorage.removeItem("passenger");
+                    showPassenger();
+                    openPassenger();
+                    return;
+                }
+                $("#success-text").text(
+                    `Ticket ${r.message.ticket} · Seat ${r.message.seat} · ${money(r.message.total)}`
+                );
+                byId("success-modal").showModal();
+            },
+        });
+    });
+
+    showPassenger();
+});
+</script>
+{% endblock %}

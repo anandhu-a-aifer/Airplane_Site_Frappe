@@ -1,0 +1,37 @@
+
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container mt-5">
+    <h2 style="color:red;">TEMPLATE TEST 123</h2>
+
+    <h1>{{ frappe.db.get_value("Airplane", doc.airplane, "airline") }}</h1>
+
+    <hr>
+
+    <p><strong>Flight:</strong> {{ doc.name }}</p>
+    <p><strong>From:</strong> {{ doc.source_airport_code }}</p>
+    <p><strong>To:</strong> {{ doc.destination_airport_code }}</p>
+    <p><strong>Date:</strong> {{ doc.date_of_departure }}</p>
+    <p><strong>Departure:</strong> {{ doc.time_of_departure }}</p>
+    <p><strong>Duration:</strong> {{ doc.duration }}</p>
+    <p><strong>Status:</strong> {{ doc.status }}</p>
+
+    <p><strong>Flight Price:</strong>
+        {{ doc.flight_price }}
+    </p>
+<button type="button"
+        class="btn btn-primary"
+        onclick="alert('{{ doc.name }}')">
+    Test Flight ID
+</button>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+
+<div class="container mt-5">
+
+    <h1>{{ frappe.db.get_value("Airplane", doc.airplane, "airline") }}</h1>
+
+    <hr>
+
+    <p><strong>Flight:</strong> {{ doc.name }}</p>
+    <p><strong>From:</strong> {{ doc.source_airport_code }}</p>
+    <p><strong>To:</strong> {{ doc.destination_airport_code }}</p>
+    <p><strong>Date:</strong> {{ doc.date_of_departure }}</p>
+    <p><strong>Departure:</strong> {{ doc.time_of_departure }}</p>
+    <p><strong>Duration:</strong> {{ frappe.utils.format_duration(doc.duration) }}</p>
+
+   
+<button
+    type="button"
+    class="btn btn-primary"
+    data-flight="{{ doc.name }}"
+    data-source="{{ doc.source_airport }}"
+    data-destination="{{ doc.destination_airport }}"
+    data-duration="{{ doc.duration }}"
+    data-price="{{ doc.flight_price }}"
+    onclick="
+        const flightData = {
+            flight: this.dataset.flight,
+            source: this.dataset.source,
+            destination: this.dataset.destination,
+            duration: this.dataset.duration,
+            price: this.dataset.price
+        };
+
+        localStorage.setItem(
+            'selected_flight_data',
+            JSON.stringify(flightData)
+        );
+
+        window.location.href = '/book-flight-ticket-web-form/new';
+    ">
+    Book Flight
+</button>
+
+
+</div>
+
+{% endblock %}

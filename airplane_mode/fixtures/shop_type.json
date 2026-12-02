@@ -1,0 +1,26 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Shop Type",
+  "enabled": 1,
+  "modified": "2026-11-23 23:08:41.135299",
+  "name": "Stall",
+  "shop_type_name": "Stall"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Shop Type",
+  "enabled": 1,
+  "modified": "2026-11-23 23:09:05.260705",
+  "name": "Walk-Through",
+  "shop_type_name": "Walk-Through"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Shop Type",
+  "enabled": 1,
+  "modified": "2026-11-23 23:09:13.286309",
+  "name": "Normal",
+  "shop_type_name": "Normal"
+ }
+]
