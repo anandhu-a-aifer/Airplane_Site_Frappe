@@ -1,77 +1,47 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Available Airport Shops</title>
-
-    <link rel="stylesheet" href="/assets/airplane_mode/css/picnic.css">
-
-    <style>
-        body {
-            background: #f4f6f9;
-            padding: 30px 15px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        .shop-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-
-        .shop-card {
-            background: white;
-            padding: 22px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
-
-        .shop-card h3 {
-            margin-top: 0;
-        }
-
-        .shop-card p {
-            margin: 8px 0;
-        }
-
-        .status {
-            color: #16834a;
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/airplane_mode/css/shop.css">
 </head>
-
 <body>
-    <main class="container">
-        <h1>Available Airport Shops</h1>
-        <p>Explore available shops and enquire about rental opportunities.</p>
+<main class="sp-wrap">
+    <nav class="sp-nav"><a href="/shops">🛍 Airport Shop Portal</a><a href="/book">Book a flight</a></nav>
 
-        {% if shops %}
-            <div class="shop-grid">
-                {% for shop in shops %}
-                    <article class="shop-card">
-                        <h3>{{ shop.shop_name }}</h3>
+    <section class="sp-hero">
+        <h1>Open your store at the airport</h1>
+        <p>Explore available shops and enquire about renting one.</p>
+        <input class="sp-search" id="search" type="search"
+               placeholder="Search by shop or airport" aria-label="Search shops">
+    </section>
 
-                        <p><strong>Airport:</strong> {{ shop.airport }}</p>
-                        <p><strong>Area:</strong> {{ shop.area }} sq. ft.</p>
-                        <p><strong>Floor:</strong> {{ shop.floor }}</p>
-                        <p class="status">{{ shop.status }}</p>
-
-                        <a class="button" href="/shop?shop={{ shop.name | urlencode }}">
-                            View Details
-                        </a>
-                    </article>
-                {% endfor %}
+    <div class="sp-grid">
+        {% for shop in shops %}
+        <article class="sp-card" data-search="{{ shop.shop_name }} {{ shop.airport }}">
+            <span class="sp-badge">{{ shop.status }}</span>
+            <h3>{{ shop.shop_name }}</h3>
+            <div>📍 {{ shop.airport }}</div>
+            <div class="sp-facts">
+                <div><small>Area</small>{{ shop.area }} sq. ft.</div>
+                <div><small>Floor</small>{{ shop.floor }}</div>
             </div>
+            <a class="sp-btn" href="/shop?shop={{ shop.name | urlencode }}">View Details</a>
+        </article>
         {% else %}
-            <p>No shops are currently available.</p>
-        {% endif %}
-    </main>
+        <p>No shops are currently available.</p>
+        {% endfor %}
+    </div>
+</main>
+
+<script>
+document.getElementById("search").addEventListener("input", (e) => {
+    const query = e.target.value.trim().toLowerCase();
+    document.querySelectorAll(".sp-card").forEach((card) => {
+        card.hidden = !card.dataset.search.toLowerCase().includes(query);
+    });
+});
+</script>
 </body>
 </html>

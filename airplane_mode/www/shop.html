@@ -1,44 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>{{ shop.shop_name }} - Airport Shop</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/assets/airplane_mode/css/picnic.css">
+    <title>{{ shop.shop_name }} - Airport Shop</title>
+    <link rel="stylesheet" href="/assets/airplane_mode/css/shop.css">
 </head>
-
 <body>
-    <nav>
-        <a href="/shops" class="brand">Airport Shop Portal</a>
-    </nav>
+<main class="sp-wrap">
+    <nav class="sp-nav"><a href="/shops">🛍 Airport Shop Portal</a></nav>
+    <p><a class="sp-back" href="/shops">← Back to all shops</a></p>
 
-    <main class="container" style="padding-top: 4em;">
-        <p><a href="/shops">← Back to all shops</a></p>
+    <section class="sp-hero">
+        <h1>{{ shop.shop_name }}</h1>
+        <p>📍 {{ shop.airport }}</p>
+    </section>
 
-        <article class="card">
-            <header>
-                <h1>{{ shop.shop_name }}</h1>
-                <span class="label {{ 'success' if shop.status == 'Available' else 'warning' }}">
-                    {{ shop.status }}
-                </span>
-            </header>
+    <article class="sp-card">
+        <span class="sp-badge {{ '' if shop.status == 'Available' else 'off' }}">{{ shop.status }}</span>
+        <h2>Shop details</h2>
+        <div class="sp-facts">
+            <div><small>Shop number</small>{{ shop.shop_number }}</div>
+            <div><small>Area</small>{{ shop.area }} sq. ft.</div>
+            <div><small>Floor</small>{{ shop.floor }}</div>
+        </div>
 
-            <footer>
-                <p><b>Shop Number:</b> {{ shop.shop_number }}</p>
-                <p><b>Airport:</b> {{ shop.airport }}</p>
-                <p><b>Area:</b> {{ shop.area }} sq. ft.</p>
-                <p><b>Floor:</b> {{ shop.floor }}</p>
-
-                {% if shop.status == "Available" %}
-                <a class="button success"
-                   href="/shop-lead/new?airport_shop={{ shop.name | urlencode }}">
-                    Interested in Renting This Shop?
-                </a>
-                {% else %}
-                <p>This shop is currently not available for rent.</p>
-                {% endif %}
-            </footer>
-        </article>
-    </main>
+        {% if shop.status == "Available" %}
+        <p>Interested in this space? Send us your details and we'll contact you.</p>
+        <a class="sp-btn"
+           href="/shop-lead/new?airport_shop={{ shop.name | urlencode }}&shop_name={{ shop.shop_name | urlencode }}">
+            Enquire About Renting
+        </a>
+        {% else %}
+        <p>This shop is currently not available for rent.</p>
+        {% endif %}
+    </article>
+</main>
 </body>
 </html>

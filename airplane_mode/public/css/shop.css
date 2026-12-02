@@ -1,0 +1,38 @@
+body { background: #f5f7fb !important; color: #0f172a;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+.sp-wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+.sp-nav { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: 700; }
+.sp-nav a, .sp-back { color: #2563eb; text-decoration: none; }
+
+.sp-hero { background: linear-gradient(135deg, #0b1f4d, #2563eb 70%, #38bdf8); color: #fff;
+    border-radius: 24px; padding: 44px 32px; margin-bottom: 28px; }
+.sp-hero h1 { color: #fff; margin: 0 0 8px; font-size: clamp(26px, 4vw, 40px); }
+.sp-hero p { margin: 0; opacity: .85; }
+.sp-search { width: 100%; max-width: 420px; margin-top: 20px; padding: 12px 16px;
+    border: 0; border-radius: 12px; box-sizing: border-box; color: #0f172a; background: #fff; }
+
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+.sp-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px; }
+.sp-grid .sp-card { display: flex; flex-direction: column; gap: 14px; transition: .2s; }
+.sp-grid .sp-card[hidden] { display: none; }
+.sp-grid .sp-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15,23,42,.10); }
+.sp-card h2, .sp-card h3 { margin: 0; }
+
+.sp-badge { align-self: flex-start; display: inline-block; padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; background: #ecfdf5; color: #047857; }
+.sp-badge.off { background: #fff7ed; color: #c2410c; }
+
+.sp-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 6px 0; }
+.sp-facts div { background: #f8fafc; border-radius: 12px; padding: 12px; font-weight: 600; }
+.sp-facts small { display: block; color: #64748b; font-weight: 400; }
+
+.sp-btn { display: inline-block; text-align: center; background: #2563eb; color: #fff !important;
+    border-radius: 12px; padding: 12px 22px; font-weight: 600; text-decoration: none; margin-top: auto; }
+.sp-btn:hover { background: #1d4ed8; }
+
+/* Shop lead web form */
+body.am-lead .web-form { background: #fff; border-radius: 20px; padding: 32px;
+    box-shadow: 0 16px 40px rgba(15,23,42,.10); border-top: 6px solid #2563eb; }
+body.am-lead .form-control { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; min-height: 44px; }
+body.am-lead .form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
+body.am-lead .btn-primary { background: #2563eb; border: 0; border-radius: 10px; padding: 10px 24px; }

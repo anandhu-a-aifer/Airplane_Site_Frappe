@@ -1,60 +1,111 @@
 {% extends "templates/web.html" %}
 
 {% block page_content %}
-<link rel="stylesheet" href="/assets/airplane_mode/css/portal.css">
+<link rel="stylesheet" href="/assets/airplane_mode/css/book.css">
 
-<div class="am-hero">
-    <h1>✈ Where to next?</h1>
-    <p id="current-passenger"></p>
-    <button class="am-btn light" id="passenger-btn">Passenger Details</button>
-</div>
+<div class="am-app">
+    <section class="am-hero">
+        <h1>Where would you like to fly?</h1>
+        <p>Choose a flight, pick your seats and book in under a minute.</p>
+    </section>
 
-<div class="am-grid">
-    {% for f in flights %}
-    <div class="am-card">
-        <h3>{{ f.source_airport_code }} ✈ {{ f.destination_airport_code }}</h3>
-        <p>{{ f.source_airport }} to {{ f.destination_airport }}</p>
-        <p>📅 {{ frappe.format_date(f.date_of_departure) }}<br>
-           🕒 {{ f.time_of_departure }} · {{ f.duration_text }}</p>
-        <h4>{{ frappe.utils.fmt_money(f.flight_price, currency="INR") }}</h4>
-        <button class="am-btn book-btn" data-flight="{{ f.name }}">Book Now</button>
+    <section class="am-panel">
+        <div class="am-panel-row">
+            <input class="am-search" id="flight-search" type="search"
+                   placeholder="Search by city, airport or code" aria-label="Search flights">
+            <button class="am-btn ghost" id="passenger-btn" type="button">+ Add Passenger</button>
+        </div>
+        <div id="passenger-list"></div>
+    </section>
+
+    <div class="am-grid">
+        {% for f in flights %}
+        <article class="am-card"
+            data-search="{{ f.source_airport }} {{ f.source_airport_code }} {{ f.destination_airport }} {{ f.destination_airport_code }}">
+            <div class="am-route">
+                <div>
+                    <div class="am-code">{{ f.source_airport_code }}</div>
+                    <div class="am-city">{{ f.source_airport }}</div>
+                </div>
+                <div class="am-path"><span>✈</span>{{ f.duration_text }}</div>
+                <div>
+                    <div class="am-code">{{ f.destination_airport_code }}</div>
+                    <div class="am-city">{{ f.destination_airport }}</div>
+                </div>
+            </div>
+
+            <div class="am-meta">
+                <div><small>Date</small>{{ frappe.format_date(f.date_of_departure) }}</div>
+                <div><small>Departure</small>{{ (f.time_of_departure|string)[:-3] }}</div>
+            </div>
+
+            <p class="am-booked" data-flight="{{ f.name }}"></p>
+
+            <div class="am-foot">
+                <div class="am-price">{{ frappe.utils.fmt_money(f.flight_price, currency="INR") }}</div>
+                <button class="am-btn book-btn" type="button" data-flight="{{ f.name }}">Book Now</button>
+            </div>
+        </article>
+        {% endfor %}
     </div>
-    {% else %}
-    <p>No flights are available right now.</p>
-    {% endfor %}
+
+    <p class="am-empty" id="no-results" {% if flights %}hidden{% endif %}>No flights found.</p>
 </div>
 
 <dialog id="passenger-modal" class="am-dialog">
     <form id="passenger-form">
-        <h4>Passenger details</h4>
+        <div class="am-dialog-head">
+            <h4>Add a passenger</h4>
+            <button class="am-x close-btn" type="button" aria-label="Close">✕</button>
+        </div>
         <label>First name</label>
         <input class="form-control mb-3" name="first_name" required>
         <label>Last name</label>
         <input class="form-control mb-3" name="last_name">
         <label>Date of birth</label>
-        <input class="form-control mb-3" name="date_of_birth" type="date" required>
-        <button class="am-btn" type="submit">Save Passenger</button>
-        <button class="btn btn-link close-btn" type="button">Cancel</button>
+        <input class="form-control mb-4" name="date_of_birth" type="date" required>
+        <button class="am-btn block" type="submit">Save Passenger</button>
     </form>
 </dialog>
 
-<dialog id="booking-modal" class="am-dialog">
-    <h4>Your booking</h4>
-    <label for="seat">Seat number</label>
-    <input class="form-control mb-1" id="seat" type="number" min="1" step="1">
-    <p class="text-muted" id="seat-hint"></p>
-    <h5>Add-ons</h5>
-    <div id="add-ons" class="mb-3"></div>
-    <h4 id="total"></h4>
-    <button class="am-btn" id="confirm-btn">Confirm Booking</button>
-    <button class="btn btn-link close-btn" type="button">Cancel</button>
+<dialog id="booking-modal" class="am-dialog wide">
+    <div class="am-dialog-head">
+        <h4>Complete your booking</h4>
+        <button class="am-x close-btn" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <div class="am-book-grid">
+        <div class="am-who">
+            <h5>1. Who is travelling?</h5>
+            <div id="travellers"></div>
+        </div>
+
+        <div class="am-map">
+            <h5>2. Pick the seats</h5>
+            <p class="text-muted small" id="seat-hint"></p>
+            <div class="am-screen">FRONT</div>
+            <div class="am-seats" id="seats"></div>
+            <p class="am-legend">
+                <span class="free"></span>Free
+                <span class="chosen"></span>Selected
+                <span class="sold"></span>Booked
+            </p>
+        </div>
+
+        <div class="am-extra">
+            <h5>3. Add-ons for each passenger</h5>
+            <div id="add-ons"></div>
+            <h4 class="my-3" id="total"></h4>
+            <button class="am-btn block" id="confirm-btn" type="button">Confirm Booking</button>
+        </div>
+    </div>
 </dialog>
 
 <dialog id="success-modal" class="am-dialog text-center">
     <div style="font-size: 56px;">🎉</div>
-    <h3>Booking confirmed!</h3>
-    <p id="success-text"></p>
-    <button class="am-btn close-btn" type="button">Done</button>
+    <h4>Booking confirmed!</h4>
+    <div id="success-text" class="my-3"></div>
+    <button class="am-btn block close-btn" type="button">Done</button>
 </dialog>
 {% endblock %}
 
@@ -64,56 +115,151 @@ frappe.ready(() => {
     const byId = (id) => document.getElementById(id);
     const money = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(n);
     const form = byId("passenger-form");
-    let passenger = JSON.parse(localStorage.getItem("passenger") || "null");
+    const MAX = 6;
+    let passengers = JSON.parse(localStorage.getItem("am_passengers") || "[]");
     let flight, options;
+    let selected = [];
+    let seats = {};
 
-   function showPassenger() {
-    $("#current-passenger").text(passenger ? "Booking as: " + passenger.name : "Add a passenger to begin.");
-    refreshBooked();
-}
+    const nameOf = (token) => passengers.find((p) => p.token === token)?.name;
+    const tokens = () => passengers.map((p) => p.token);
 
-function refreshBooked() {
-    $(".book-btn").prop("disabled", false).text("Book Now");
-    if (!passenger) return;
-
-    frappe.call({
-        method: "airplane_mode.api.get_my_bookings",
-        args: { token: passenger.token },
-        callback: (r) => {
-            $(".book-btn").each(function () {
-                const seat = r.message?.[$(this).attr("data-flight")];
-                if (seat) {
-                    $(this).prop("disabled", true).text("✓ Booked · Seat " + seat);
-                }
-            });
-        },
+    // Flight search
+    $("#flight-search").on("input", function () {
+        const query = this.value.trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll(".am-card").forEach((card) => {
+            card.hidden = !card.dataset.search.toLowerCase().includes(query);
+            if (!card.hidden) shown++;
+        });
+        byId("no-results").hidden = shown > 0;
     });
-}
+
+    // Saved passengers
+    function savePassengers() {
+        localStorage.setItem("am_passengers", JSON.stringify(passengers));
+        showPassengers();
+        refreshBooked();
+    }
+
+    function showPassengers() {
+        const list = $("#passenger-list").empty();
+        if (!passengers.length) list.text("Add a passenger to begin.");
+
+        passengers.forEach((p) => {
+            const chip = $("<span class='am-chip'></span>").text(p.name + " ");
+            $("<button type='button' title='Remove'>×</button>")
+                .on("click", () => {
+                    passengers = passengers.filter((x) => x.token !== p.token);
+                    savePassengers();
+                })
+                .appendTo(chip);
+            list.append(chip);
+        });
+    }
+
+    function refreshBooked() {
+        $(".am-booked").text("");
+        if (!passengers.length) return;
+
+        frappe.call({
+            method: "airplane_mode.api.get_my_bookings",
+            args: { tokens: tokens() },
+            callback: (r) => {
+                $(".am-booked").each(function () {
+                    const booked = r.message?.[$(this).attr("data-flight")];
+                    if (!booked) return;
+                    const text = Object.entries(booked)
+                        .map(([token, seat]) => `${nameOf(token)} (seat ${seat})`)
+                        .join(", ");
+                    $(this).text("✓ Booked: " + text);
+                });
+            },
+        });
+    }
+
+    // Booking window
+    function updateSummary() {
+        $("#seats button").each(function () {
+            const number = Number(this.dataset.seat);
+            const owner = selected.find((t) => seats[t] === number);
+            $(this).toggleClass("selected", !!owner).attr("title", owner ? nameOf(owner) : "Seat " + number);
+        });
+
+        const waiting = selected.find((t) => !seats[t]);
+        const picked = selected.filter((t) => seats[t]).map((t) => `${nameOf(t)}: ${seats[t]}`).join(", ");
+        let hint = "Tick a passenger first.";
+        if (waiting) hint = "Tap a seat for " + nameOf(waiting) + ".";
+        else if (selected.length) hint = "All seats chosen.";
+        $("#seat-hint").text(picked ? `${hint} (${picked})` : hint);
+
+        let each = options.price;
+        $("#add-ons input:checked").each(function () { each += options.add_ons[this.value]; });
+        $("#total").text(`Total: ${money(each * selected.length)}`);
+    }
+
+    function pickSeat() {
+        const number = Number(this.dataset.seat);
+        const owner = selected.find((t) => seats[t] === number);
+        if (owner) {
+            delete seats[owner];
+        } else {
+            const next = selected.find((t) => !seats[t]);
+            if (next) seats[next] = number;
+        }
+        updateSummary();
+    }
+
+    function renderBooking() {
+        selected = [];
+        seats = {};
+
+        const travellers = $("#travellers").empty();
+        passengers.forEach((p) => {
+            const booked = options.booked.includes(p.token);
+            const box = $("<input type='checkbox' class='mr-2'>").prop("disabled", booked);
+            box.on("change", function () {
+                if (this.checked && selected.length >= MAX) this.checked = false;
+                else if (this.checked) selected.push(p.token);
+                else {
+                    selected = selected.filter((t) => t !== p.token);
+                    delete seats[p.token];
+                }
+                updateSummary();
+            });
+            $("<label class='d-block'></label>")
+                .append(box, document.createTextNode(p.name + (booked ? " (already booked)" : "")))
+                .appendTo(travellers);
+        });
+
+        const map = $("#seats").empty();
+        for (let n = 1; n <= options.capacity; n++) {
+            const column = (n - 1) % 6;
+            $("<button type='button'></button>")
+                .text(n)
+                .attr("data-seat", n)
+                .css("grid-column", column < 3 ? column + 1 : column + 2)
+                .prop("disabled", options.taken.includes(n))
+                .on("click", pickSeat)
+                .appendTo(map);
+        }
+
+        const addOns = $("#add-ons").empty();
+        Object.entries(options.add_ons).forEach(([name, amount]) => {
+            const box = $("<input type='checkbox' class='mr-2'>").val(name).on("change", updateSummary);
+            $("<label class='d-block'></label>")
+                .append(box, document.createTextNode(`${name} (+${money(amount)})`))
+                .appendTo(addOns);
+        });
+        updateSummary();
+    }
+
     function openPassenger() {
         form.reset();
         byId("passenger-modal").showModal();
     }
 
-    function updateTotal() {
-        let total = options.price;
-        $("#add-ons input:checked").each(function () { total += options.add_ons[this.value]; });
-        $("#total").text("Total: " + money(total));
-    }
-
-    function renderOptions() {
-        $("#seat").val("").attr("max", options.capacity);
-        $("#seat-hint").text("Choose a seat from 1 to " + options.capacity);
-
-        $("#add-ons").empty();
-        Object.entries(options.add_ons).forEach(([name, amount]) => {
-            const box = $("<input type='checkbox' class='mr-2'>").val(name).on("change", updateTotal);
-            $("<label class='d-block'></label>")
-                .append(box, document.createTextNode(`${name} (+${money(amount)})`))
-                .appendTo("#add-ons");
-        });
-        updateTotal();
-    }
-
+    // Buttons
     $("#passenger-btn").on("click", openPassenger);
     $(".close-btn").on("click", function () { this.closest("dialog").close(); });
 
@@ -127,60 +273,52 @@ function refreshBooked() {
             args: details,
             freeze: true,
             callback: (r) => {
-                passenger = r.message;
-                localStorage.setItem("passenger", JSON.stringify(passenger));
-                showPassenger();
+                passengers.push(r.message);
+                savePassengers();
             },
         });
     });
 
     $(".book-btn").on("click", function () {
-        if (!passenger) return openPassenger();
+        if (!passengers.length) return openPassenger();
         flight = $(this).attr("data-flight");
 
         frappe.call({
             method: "airplane_mode.api.get_booking_options",
-            args: { flight },
+            args: { flight, tokens: tokens() },
             callback: (r) => {
                 options = r.message;
-                renderOptions();
+                renderBooking();
                 byId("booking-modal").showModal();
             },
         });
     });
 
     $("#confirm-btn").on("click", function () {
-        const seat = $("#seat").val().trim();
-        const number = Number(seat);
+        if (!selected.length || selected.some((t) => !seats[t])) {
+            $("#seat-hint").text("Tick passengers and choose a seat for each one.");
+            return;
+        }
+        const bookings = selected.map((t) => ({ token: t, seat: String(seats[t]) }));
         const add_ons = $("#add-ons input:checked").map((i, el) => el.value).get();
         byId("booking-modal").close();
 
-        if (!Number.isInteger(number) || number < 1 || number > options.capacity) {
-            frappe.msgprint("No valid seat. Choose from 1 to " + options.capacity + ".");
-            return;
-        }
-
         frappe.call({
-            method: "airplane_mode.api.book_flight",
-            args: { flight, seat, add_ons, token: passenger.token },
+            method: "airplane_mode.api.book_tickets",
+            args: { flight, bookings, add_ons },
             freeze: true,
             callback: (r) => {
-                if (r.message.expired) {
-                    passenger = null;
-                    localStorage.removeItem("passenger");
-                    showPassenger();
-                    openPassenger();
-                    return;
-                }
-                $("#success-text").text(
-                    `Ticket ${r.message.ticket} · Seat ${r.message.seat} · ${money(r.message.total)}`
-                );
+                const box = $("#success-text").empty();
+                r.message.tickets.forEach((t) => $("<p></p>").text(`${t.name} · Seat ${t.seat}`).appendTo(box));
+                $("<h4></h4>").text("Total: " + money(r.message.total)).appendTo(box);
                 byId("success-modal").showModal();
+                refreshBooked();
             },
         });
     });
 
-    showPassenger();
+    showPassengers();
+    refreshBooked();
 });
 </script>
 {% endblock %}
